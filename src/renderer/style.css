@@ -1,7 +1,7 @@
 /* W Hub - Oberfläche. Farben kommen als CSS-Variablen aus theme.js (hell/dunkel + Akzentfarbe). */
 :root {
   --radius: 10px;
-  --radius-sm: 7px;
+  --radius-sm: 6px;
   --ui-font: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Noto Sans", sans-serif;
   --side-w: 220px;
 }
@@ -34,7 +34,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .nav-btn.on { background: var(--accent-soft); color: var(--text); font-weight: 600; }
 .nav-btn.on .ico { color: var(--accent); }
 .nav-label { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.count { min-width: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; line-height: 18px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count { min-width: 18px; padding: 0 5px; border-radius: 4px; font-size: 11px; line-height: 18px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
 .count:empty { display: none; }
 .count.hot { background: var(--accent); color: var(--accent-text); font-weight: 600; }
 
@@ -237,7 +237,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .tile-dot { position: absolute; top: -3px; right: -3px; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); border: 2px solid var(--panel); }
 .tile-name { display: flex; align-items: center; gap: 6px; max-width: 100%; font-weight: 600; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tile-name span:first-child { overflow: hidden; text-overflow: ellipsis; }
-.tile-count { flex: none; min-width: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; line-height: 17px; color: var(--muted); background: var(--hover); font-weight: 500; }
+.tile-count { flex: none; min-width: 18px; padding: 0 5px; border-radius: 4px; font-size: 11px; line-height: 17px; color: var(--muted); background: var(--hover); font-weight: 500; }
 .tile-more { position: absolute; top: 4px; right: 4px; opacity: 0; }
 .tile:hover .tile-more, .tile:focus-within .tile-more, .tile-more.open { opacity: 1; }
 .tile-progress { width: 70%; position: absolute; bottom: 7px; }
@@ -256,7 +256,7 @@ h1, h2, h3, h4, p { margin: 0; }
 /* ---------------------------------------------------------------- Entdecken: Filter und Sortierung */
 .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
 .chips { display: flex; gap: 4px; flex-wrap: wrap; }
-.fchip { height: 30px; padding: 0 13px; border-radius: 15px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: default; }
+.fchip { height: 30px; padding: 0 13px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: default; }
 .fchip:hover { color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .fchip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
 .sort { display: flex; align-items: center; gap: 8px; }
