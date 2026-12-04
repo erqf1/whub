@@ -529,7 +529,7 @@ async function openWebApp(id, url) {
     show: false,
     title: appDef.name,
     icon: fs.existsSync(icon) ? icon : undefined,
-    backgroundColor: mica ? '#00000000' : program ? '#07080c' : dark ? '#14161b' : '#ffffff',
+    backgroundColor: program ? '#07080c' : dark ? '#14161b' : '#ffffff',
     autoHideMenuBar: true,
     webPreferences: { partition, contextIsolation: true, sandbox: true, spellcheck: true, backgroundThrottling: !selfTest },
   });
@@ -639,7 +639,7 @@ function createWindow() {
     minHeight: 520,
     show: false,
     title: 'W Hub',
-    backgroundColor: settings.mode === 'light' || (settings.mode !== 'dark' && !nativeTheme.shouldUseDarkColors) ? '#f3f4f7' : '#14161b',
+    backgroundColor: mica ? '#00000000' : settings.mode === 'light' || (settings.mode !== 'dark' && !nativeTheme.shouldUseDarkColors) ? '#f3f4f7' : '#14161b',
     icon: path.join(__dirname, '..', 'assets', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: {

@@ -54,6 +54,20 @@ module.exports = async function siteshots(win, dir, hub) {
   };
   try {
     await until('window.__ready === true', 30000);
+    // Fensterknöpfe einzeichnen (die echten zeichnet das System, ein Bildschirmfoto der Seite enthält sie nicht)
+    const gnomeBtns = (fg, bg) => {
+      const c = (x, d) => `<circle cx="${x}" cy="12" r="12" fill="${bg}"/><path d="${d}" stroke="${fg}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="24">${c(12, 'M8 15.5h8')}${c(48, 'M44 8.5h8v7h-8z')}${c(84, 'M80.5 8.5l7 7M87.5 8.5l-7 7')}</svg>`;
+      return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    };
+    const capCss = `
+      :root[data-chrome="overlay"] .tb-caption { display: flex !important; align-items: center; justify-content: flex-end; overflow: hidden; }
+      :root[data-look="fluent"] .tb-caption { min-width: 138px; }
+      :root[data-look="fluent"] .tb-caption::before { content: "\\E921\\E922\\E8BB"; width: 138px; flex: none; text-indent: 18px; letter-spacing: 36px; white-space: nowrap; overflow: hidden; font: 10px/1 "Segoe Fluent Icons"; color: var(--text); }
+      :root[data-look="adwaita"] .tb-caption { min-width: 108px; }
+      :root[data-look="adwaita"] .tb-caption::before { content: ""; width: 96px; height: 24px; margin-right: 12px; flex: none; background: ${gnomeBtns('#ffffff', 'rgba(255,255,255,0.1)')}; }
+      :root[data-look="adwaita"][data-mode="light"] .tb-caption::before, :root[data-look="adwaita"][data-theme="light"] .tb-caption::before { background: ${gnomeBtns('#2e3436', 'rgba(0,0,6,0.08)')}; }`;
+    await win.webContents.insertCSS(capCss);
     win.setContentSize(1280, 800);
     await sleep(600);
     // Meine Programme mit einem Beispielordner (nur im Test-Benutzerordner gespeichert)
@@ -83,6 +97,17 @@ module.exports = async function siteshots(win, dir, hub) {
         await js(`document.querySelectorAll('.overlay').forEach((o) => o.remove())`);
       }
     }
+    // Stil GNOME (libadwaita) zum Vergleich, dunkel und hell (nur sinnvoll unter Linux aufgenommen)
+    const look0 = await js('window.__hub.settings().look');
+    for (const mode of ['dark', 'light']) {
+      await js(`window.__hub.setSetting('mode', '${mode}')`);
+      for (const lang of ['de', 'en']) {
+        await js(`window.__hub.setSetting('language', '${lang}'); window.__hub.setSetting('look', 'adwaita')`);
+        await home(lang);
+        await snap(`linux-${mode === 'light' ? 'light-' : ''}${lang}`);
+      }
+    }
+    await js(`window.__hub.setSetting('look', ${JSON.stringify(look0)}); window.__hub.setSetting('mode', 'dark')`);
     // geöffnete Web-Programme (eigene Fenster, offline aus dem eingebauten Schnappschuss)
     for (const id of ['pse', 'qr', 'web', 'deal']) {
       if (only.length && !only.some((o) => `open-${id}`.startsWith(o))) continue;
