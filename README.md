@@ -15,6 +15,7 @@ Alle Programme von W Software an einem Ort: durchblättern, suchen, installieren
 - **Schnelle Downloads:** große Pakete kommen über mehrere Verbindungen gleichzeitig, die Prüfsumme wird danach über die ganze Datei gerechnet.
 - **Alles automatisch aktualisieren** (optional): nach der ersten Prüfung spielt W Hub alle Updates still ein. Geöffnete Programme werden nicht geschlossen, sondern übersprungen und später nachgeholt.
 - **Mit dem System starten** (optional): W Hub wartet ohne Fenster als Symbol im Infobereich (Öffnen, Nach Updates suchen, Beenden), sucht beim Start und alle 6 Stunden nach Updates und meldet sich bzw. aktualisiert selbst. Das X schließt dann nur das Fenster.
+- **Sieht aus wie das System:** unter Windows wie ein Programm von Windows 11 (eigene Titelleiste mit den Fensterknöpfen von Windows, Segoe UI Variable, Symbole von Windows, Mica unter Windows 11), unter Linux wie ein GNOME-Programm. Einstellungen → Stil: Automatisch, Windows 11, GNOME, **Klassisch (altes Design)** oder Acryl; für den Fensterrahmen bietet W Hub einen Neustart an.
 - 12 Sprachen, hell und dunkel, eigene Akzentfarbe, Stil Acryl.
 
 ## Download

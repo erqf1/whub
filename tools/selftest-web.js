@@ -356,6 +356,39 @@ fetch(steve).then((r) => r.text()).then((t) => { window.STEVE = t; });`,
       mw.close();
     } else ok('Minecraft-Tools-Fenster', false);
     void protocol;
+
+    // ---------------------------------------------------------------- Aussehen wie das System (1.4)
+    await until(() => js('!!window.__hub && !!document.querySelector("#side")'), 8000);
+    const plat = process.platform;
+    const want = { win32: 'fluent', linux: 'adwaita' }[plat] || 'standard';
+    const shotLook = async (name) => {
+      await sleep(300);
+      win.webContents.invalidate();
+      await sleep(200);
+      fs.writeFileSync(path.join(dir, `${name}.png`), (await win.webContents.capturePage()).toPNG());
+    };
+    await js('window.__hub.setSetting("look", "auto"); 1');
+    ok('Aussehen Automatisch: Windows 11 unter Windows, GNOME unter Linux', await js(`window.__hub.skin() === '${want}' && document.documentElement.dataset.look === '${want}'`));
+    ok('Eigene Titelleiste mit Suche (Fensterknöpfe vom System)', plat === 'darwin' || await js(`document.documentElement.dataset.chrome === 'overlay' && !!document.querySelector('#titlebar .search #search') && !document.querySelector('#top') && getComputedStyle(document.querySelector('#titlebar')).webkitAppRegion === 'drag'`));
+    await js('window.__hub.setSetting("look", "fluent"); window.__hub.setSetting("mode", "light"); 1');
+    ok('Windows 11: Segoe UI Variable, Navigation mit Strich, Inhalt mit runder Ecke', await js(`/Segoe UI Variable/.test(getComputedStyle(document.body).fontFamily) && getComputedStyle(document.querySelector('.nav-btn.on'), '::before').width === '3px' && getComputedStyle(document.querySelector('#main')).borderTopLeftRadius === '8px'`));
+    if (plat === 'win32') ok('Windows 11: Symbole aus Segoe Fluent Icons', await js(`!!document.querySelector('#side .fl') && document.fonts.check('16px "Segoe Fluent Icons"')`));
+    else ok('Windows-Symbole nur unter Windows', await js(`!document.querySelector('.fl')`));
+    await shotLook('look-windows11-hell');
+    await js('window.__hub.setSetting("look", "adwaita"); window.__hub.setSetting("mode", "dark"); 1');
+    ok('GNOME: Titel mittig über der Seitenleiste, flache Knöpfe, Karten Radius 12', await js(`!document.querySelector('.fl') && (document.documentElement.dataset.chrome !== 'overlay' || getComputedStyle(document.querySelector('.tb-side')).justifyContent === 'center') && (!document.querySelector('.card') || getComputedStyle(document.querySelector('.card')).borderTopLeftRadius === '12px')`));
+    await shotLook('look-gnome');
+    // jederzeit zurück zum alten Design (Klassisch), mit Angebot zum Neustart für den Fensterrahmen
+    await js('window.__hub.openSettings(); 1');
+    await sleep(400);
+    await js(`(() => { const sel = [...document.querySelectorAll('.dialog select')].find((x) => [...x.options].some((o) => o.value === 'adwaita')); sel.value = 'standard'; sel.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    await sleep(400);
+    ok('Zurück zum alten Design: Stil Klassisch sofort', await js(`window.__hub.settings().look === 'standard' && document.documentElement.dataset.look === 'standard' && !document.querySelector('.fl')`));
+    ok('Zurück zum alten Design: Neustart für den Fensterrahmen wird angeboten', plat === 'darwin' || await js(`[...document.querySelectorAll('.dialog-text, .dialog p')].some((p) => /W Hub/.test(p.textContent))`));
+    ok('Neustart ist im Test abgeschaltet', (await js('window.api.relaunch()')) === false);
+    await shotLook('look-klassisch-neustart');
+    for (let i = 0; i < 3; i++) await js(`(() => { const o = [...document.querySelectorAll('.overlay')].pop(); if (o) o.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); return 1; })()`);
+    await js('window.__hub.setSetting("look", "auto"); 1');
   } catch (e) {
     ok(`Ausnahme: ${e && e.stack ? e.stack : e}`, false);
   }

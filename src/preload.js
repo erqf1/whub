@@ -12,6 +12,7 @@ const on = (channel, cb) => {
 
 contextBridge.exposeInMainWorld('api', {
   info: () => invoke('app:info'),
+  relaunch: () => invoke('app:relaunch'),
   getSettings: () => invoke('settings:get'),
   setSettings: (s) => invoke('settings:set', s),
   onSystemTheme: (cb) => on('app:system-theme', cb),

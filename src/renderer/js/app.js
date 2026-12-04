@@ -1,8 +1,8 @@
 // W Hub - Oberfläche: Leiste links (Meine Programme, Entdecken, Updates), Suche oben,
 // Start-Kacheln mit Ordnern, Katalog-Kacheln mit Filter/Sortierung, App-Seiten.
 import { h, $, dialog, confirm, prompt, toast, showMenu } from './ui.js';
-import { applyTheme, ACCENTS } from './theme.js';
-import { icon, logoSvg } from './icons.js';
+import { applyTheme, ACCENTS, skinOf } from './theme.js';
+import { icon, logoSvg, useGlyphs } from './icons.js';
 import { markdown } from './md.js';
 import i18n from '../../shared/i18n.js';
 import C from '../../shared/catalog.js';
@@ -33,7 +33,7 @@ function withDefaults(s) {
   const out = { ...s };
   out.language ||= i18n.LANGS.map(([c]) => c).find((c) => navigator.language.toLowerCase().startsWith(c)) || 'en';
   out.mode ||= 'system';
-  out.look ||= 'standard';
+  out.look ||= 'auto';
   out.accent ||= ACCENTS[0];
   out.checkOnStart ??= true;
   out.notify ??= true;
@@ -52,9 +52,29 @@ function withDefaults(s) {
 function saveSettings() {
   api.setSettings(settings);
 }
+const skin = () => skinOf(settings.look, info.platform);
+/** braucht dieser Stil eine eigene Titelleiste? (Windows 11 / GNOME, nicht unter macOS) */
+const skinChrome = () => ['fluent', 'adwaita'].includes(skin()) && info.platform !== 'darwin';
+let glyphsOn = false;
 function theme() {
   const dark = settings.mode === 'dark' || (settings.mode === 'system' && info.dark);
-  applyTheme(settings.accent, dark, settings.look);
+  const sk = skin();
+  applyTheme(settings.accent, dark, sk);
+  const root = document.documentElement;
+  root.dataset.platform = info.platform;
+  // eigene Titelleiste, die Fensterknöpfe zeichnet das System darüber (Windows 11 / GNOME)
+  root.dataset.chrome = info.chrome && info.chrome.overlay ? 'overlay' : 'native';
+  root.dataset.mica = info.chrome && info.chrome.mica && sk === 'fluent' ? 'on' : 'off';
+  // Windows-Symbole gibt es nur unter Windows
+  const g = sk === 'fluent' && info.platform === 'win32';
+  if (g !== glyphsOn) {
+    glyphsOn = g;
+    useGlyphs(g);
+    if (booted) {
+      buildShell();
+      render();
+    }
+  }
 }
 
 // ---------------------------------------------------------------- Stand je App
@@ -731,11 +751,19 @@ function buildShell() {
     h('div', { class: 'spacer' }),
     h('button', { class: 'nav-btn', id: 'settings-btn', onclick: openSettings }, icon('settings', 18), h('span', { class: 'nav-label', text: t('settings') })));
   const input = h('input', { id: 'search', type: 'search', placeholder: t('search'), spellcheck: 'false', value: query, oninput: (e) => { query = e.target.value.trim(); render(); } });
-  const top = h('div', { id: 'top' },
-    h('label', { class: 'search' }, icon('search', 16), input),
-    h('span', { class: 'spacer' }),
-    h('span', { id: 'checked', class: 'muted small' }),
-    h('button', { class: 'icon-btn', id: 'refresh', title: t('checkNow'), onclick: () => refresh(true) }, icon('refresh', 18)));
+  const search = h('label', { class: 'search' }, icon('search', 16), input);
+  const checked = h('span', { id: 'checked', class: 'muted small' });
+  const refreshBtn = h('button', { class: 'icon-btn', id: 'refresh', title: t('checkNow'), onclick: () => refresh(true) }, icon('refresh', 18));
+  if (document.documentElement.dataset.chrome === 'overlay') {
+    // Titelleiste wie bei Windows-/GNOME-Programmen: links Name, Suche in der Mitte, rechts Platz für die Fensterknöpfe
+    const tb = h('header', { id: 'titlebar' },
+      h('div', { class: 'tb-side' }, h('span', { class: 'tb-logo', html: logoSvg(16) }), h('span', { class: 'tb-name', text: 'W Hub' })),
+      h('div', { class: 'tb-main' }, search, h('div', { class: 'tb-end' }, checked, refreshBtn)),
+      h('div', { class: 'tb-caption' }));
+    app.append(tb, h('div', { id: 'body' }, side, h('div', { id: 'main' }, h('div', { id: 'view' }))));
+    return;
+  }
+  const top = h('div', { id: 'top' }, search, h('span', { class: 'spacer' }), checked, refreshBtn);
   app.append(side, h('div', { id: 'main' }, top, h('div', { id: 'view' })));
 }
 
@@ -856,7 +884,16 @@ function openSettings() {
   const body = h('div', { class: 'settings' },
     h('div', { class: 'opt' }, h('span', { class: 'lbl', text: t('language') }), sel('language', i18n.LANGS, () => relabel())),
     h('div', { class: 'opt' }, h('span', { class: 'lbl', text: t('appearance') }), sel('mode', [['system', t('modeSystem')], ['light', t('modeLight')], ['dark', t('modeDark')]], theme)),
-    h('div', { class: 'opt' }, h('span', { class: 'lbl', text: t('style') }), sel('look', [['standard', t('styleStandard')], ['acryl', t('styleAcryl')]], theme)),
+    h('div', { class: 'opt' }, h('span', { class: 'lbl', text: t('style') }), sel('look', [['auto', t('lookAuto')], ['fluent', 'Windows 11'], ['adwaita', 'GNOME'], ['standard', t('styleStandard')], ['acryl', t('styleAcryl')]], () => {
+      const before = !!(info.chrome && info.chrome.overlay);
+      theme();
+      // Farben, Schrift und Symbole wechseln sofort; der Fensterrahmen nach einem Neustart (auf Wunsch gleich)
+      if (skinChrome() !== before) {
+        confirm(t('style'), t('lookRestart'), [{ label: t('later'), value: 'cancel' }, { label: t('restartNow'), value: 'ok', primary: true }]).then((r) => {
+          if (r === 'ok') api.relaunch();
+        });
+      }
+    })),
     h('div', { class: 'opt' }, h('span', { class: 'lbl', text: t('accent') }), swatches),
     h('div', { class: 'sep' }),
     installDirOption(),
@@ -949,6 +986,9 @@ window.__hub = {
   get query() { return query; },
   setQuery: (q) => { query = q; $('#search').value = q; render(); },
   settings: () => settings,
+  info: () => info,
+  skin,
+  openSettings: () => openSettings(),
   setSetting: (k, v) => { settings[k] = v; saveSettings(); theme(); buildShell(); render(); },
   syncWeb,
   get web() { return hub.web; },
