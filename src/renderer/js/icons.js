@@ -24,10 +24,26 @@ const P = {
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
 };
 
+// Windows 11: die Symbole von Windows selbst (Schrift Segoe Fluent Icons, gehört zu Windows und wird nicht mitgeliefert)
+const GLYPH = {
+  home: 'E80F', discover: 'E7B8', apps: 'ED35', games: 'E7FC', web: 'E774', installed: 'E8F1', updates: 'E895', settings: 'E713',
+  search: 'E721', refresh: 'E72C', back: 'E72B', left: 'E76B', right: 'E76C', close: 'E711', more: 'E712', external: 'E8A7',
+  trash: 'E74D', folder: 'E8B7', code: 'E943', check: 'E73E', alert: 'E7BA', play: 'E768',
+};
+let glyphs = false;
+/** true: Windows-Symbole statt eigener Linien-Symbole */
+export function useGlyphs(on) {
+  glyphs = !!on;
+}
+
 export function icon(name, size = 18) {
   const el = document.createElement('span');
   el.className = 'ico';
   el.style.width = el.style.height = `${size}px`;
+  if (glyphs && GLYPH[name]) {
+    el.innerHTML = `<i class="fl" aria-hidden="true" style="font-size:${Math.round(size * 0.89)}px">&#x${GLYPH[name]};</i>`;
+    return el;
+  }
   el.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
   return el;
 }
