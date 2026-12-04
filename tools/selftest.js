@@ -430,7 +430,17 @@ module.exports = async function selftest(win, dir, hub) {
     await click('#settings-btn');
     ok('Einstellungen öffnen', await until(`!!document.querySelector('.settings-dialog select')`, 3000));
     ok('Einstellungen: Für alle Benutzer installieren', (await text('.settings-dialog')).includes('für alle Benutzer'));
+    ok('Einstellungen: kein „null“ im Text', !/null/.test(await text('.settings-dialog')));
     await click('.settings-dialog .btn.primary');
+    // Windows 11 dunkel mit weißer Akzentfarbe: Dialog deckend, Schalter-Knopf sichtbar
+    await js(`window.__hub.setSetting('look', 'fluent'); window.__hub.setSetting('mode', 'dark'); window.__hub.setSetting('accent', '#ffffff')`);
+    await click('#settings-btn');
+    await until(`!!document.querySelector('.settings-dialog .switch:checked')`, 3000);
+    ok('Windows 11: Einstellungen nicht durchsichtig', await js(`(() => { const c = getComputedStyle(document.querySelector('.settings-dialog')).backgroundColor; const m = c.match(/rgba?\(([^)]+)\)/); const a = m ? m[1].split(',').map(Number) : []; return a.length === 3 || a[3] === 1; })()`), await js(`getComputedStyle(document.querySelector('.settings-dialog')).backgroundColor`));
+    ok('Weiße Akzentfarbe: Schalter-Knopf hebt sich ab', await js(`(() => { const sw = document.querySelector('.settings-dialog .switch:checked'); return getComputedStyle(sw, '::after').backgroundColor !== getComputedStyle(sw).backgroundColor; })()`));
+    fs.writeFileSync(path.join(dir, 'einstellungen-fluent-weiss.png'), (await win.webContents.capturePage()).toPNG());
+    await click('.settings-dialog .btn.primary');
+    await js(`window.__hub.setSetting('look', 'standard'); window.__hub.setSetting('mode', 'system'); window.__hub.setSetting('accent', '#3b82f6')`);
     await js(`window.__hub.go('home'); window.__hub.setSetting('language', 'en')`);
     ok('Sprache Englisch: Leiste', (await text('.nav-btn[data-view="home"] .nav-label')) === 'My apps' && (await text('.nav-btn[data-view="discover"] .nav-label')) === 'Discover');
     await js(`window.__hub.go('discover')`);

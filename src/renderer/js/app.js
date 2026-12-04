@@ -862,7 +862,8 @@ function installDirOption() {
         } }, t('change')),
         settings.installDir ? h('button', { class: 'btn', onclick: () => { settings.installDir = ''; saveSettings(); fill(); render(); } }, t('useDefault')) : null),
       h('small', { class: 'muted', text: t('installDirHint') }),
-      outside.length ? h('button', { class: 'btn primary', id: 'move-all', onclick: () => askMove(outside) }, t('moveAll', { n: outside.length })) : null);
+      // replaceChildren schreibt null als Text hin: nur echte Elemente übergeben
+      ...(outside.length ? [h('button', { class: 'btn primary', id: 'move-all', onclick: () => askMove(outside) }, t('moveAll', { n: outside.length }))] : []));
   };
   fill();
   refreshDirOption = fill;
