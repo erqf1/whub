@@ -336,7 +336,7 @@ const APPS = [
 
   // ---- im Browser: brauchen den Server (Sync, Dateien), werden online im eigenen Fenster geöffnet
   {
-    id: 'voca', name: 'Voca', category: 'web', color: '#10b981', site: `${SITE}/`, web: `${SITE}/`,
+    id: 'voca', name: 'Voca', category: 'web', color: '#10b981', site: `${SITE}/voca/`, web: `${SITE}/voca/`,
     keywords: 'latein vokabeln latin vocabulary schule lernen',
     tagline: { en: 'Practice Latin vocabulary and forms.', de: 'Latein-Vokabeln und Formen üben.' },
     about: { en: 'Vocabulary trainer for Latin with forms, tests and progress that syncs between your devices.', de: 'Vokabeltrainer für Latein mit Formen, Tests und Fortschritt, der zwischen deinen Geräten synchronisiert wird.' },

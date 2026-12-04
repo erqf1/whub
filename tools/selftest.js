@@ -278,7 +278,7 @@ module.exports = async function selftest(win, dir, hub) {
     ok('Voca öffnet ein eigenes Fenster', !!vw);
     if (vw) {
       for (let i = 0; i < 60 && vw.webContents.isLoading(); i++) await sleep(100);
-      ok('Fenster lädt die Voca-Seite', vw.webContents.getURL() === `${base}/`, vw.webContents.getURL());
+      ok('Fenster lädt die Voca-Seite', vw.webContents.getURL() === `${base}/voca/`, vw.webContents.getURL());
       ok('Eigener Speicher je Web-App', /web-voca/.test(vw.webContents.session.storagePath || ''), vw.webContents.session.storagePath);
       ok('Fenstertitel mit App-Name', /^Voca/.test(vw.getTitle()), vw.getTitle());
       ok('Keine Menüleiste', !vw.isMenuBarVisible());

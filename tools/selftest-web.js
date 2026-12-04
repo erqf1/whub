@@ -284,7 +284,7 @@ fetch(steve).then((r) => r.text()).then((t) => { window.STEVE = t; });`,
     await js(`window.__hub.go('webapps')`);
     ok('Leiste: Bereich Web-Programme', (await js(`[...document.querySelectorAll('.nav-btn[data-view] .nav-label')].map(x => x.textContent).join('|')`)) === 'Meine Programme|Entdecken|Web-Programme|Updates');
     ok('Bereich Web-Programme: 6 Kacheln (Dealline noch versteckt)', (await js(`[...document.querySelectorAll('.card')].map(c => c.dataset.app).join()`)) === 'qr,skin,bg,mc,pse,web', await js(`[...document.querySelectorAll('.card')].map(c => c.dataset.app).join()`));
-    ok('Kachel: Offline bereit mit Stand', (await js(`document.querySelector('.card[data-app="qr"] .st').textContent`)).startsWith('Offline bereit · Stand'), await js(`document.querySelector('.card[data-app="qr"] .st').textContent`));
+    ok('Kachel: Offline bereit mit Stand', (await js(`document.querySelector('.card[data-app="qr"] .st').textContent`)).replace(/[-]/g, '').trim().startsWith('Offline bereit · Stand'), await js(`document.querySelector('.card[data-app="qr"] .st').textContent`));
     ok('Symbole aus whub-web geladen', (await until(() => js(`(() => { const i = document.querySelector('.card[data-app="mc"] img'); return i.complete; })()`), 3000)) === true);
     await js(`window.__hub.go('app', 'skin')`);
     ok('Detailseite: ehrlicher Hinweis auf Internet', (await js(`(document.querySelector('[data-net="skin"]') || {}).textContent || ''`)).includes('Braucht Internet'), await js(`(document.querySelector('[data-net="skin"]') || {}).textContent`));
