@@ -911,7 +911,7 @@ function setupAutoUpdate() {
       detail: t('updateDetail'),
     });
     asking = false;
-    if (response === 0) autoUpdater.quitAndInstall();
+    if (response === 0) autoUpdater.quitAndInstall(true, true);  // still installieren (kein Installationsfenster), danach wieder starten
     else writeJson(laterFile, { version: info.version, until: Date.now() + 14 * 24 * 3600 * 1000 });
   });
   setTimeout(check, 5000);
